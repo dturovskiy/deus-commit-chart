@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="410" viewBox="0 0 1120 410" role="img" aria-labelledby="chart-title chart-desc">
   <title id="chart-title">GitHub contribution activity</title>
-  <desc id="chart-desc">650 contributions across 30 active days in the last 30 days.</desc>
+  <desc id="chart-desc">644 contributions across 30 active days in the last 30 days.</desc>
   <defs>
     <linearGradient id="chart-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#111821" stop-opacity="0.72"/>
@@ -10,8 +10,8 @@
   <rect x="0.5" y="0.5" width="1119" height="409" rx="18" fill="url(#chart-bg)" stroke="none"/>
   <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
     <text x="70" y="34" fill="#f0f6fc" font-size="20" font-weight="700" letter-spacing="-0.25">GitHub contribution activity</text>
-    <text x="70" y="58" fill="#8b949e" font-size="12">@dturovskiy · Nov 12, 2026 → Dec 11, 2026</text>
-    <text x="70" y="78" fill="#8b949e" font-size="12" opacity="0.94">30 days · 650 contributions · 30 active days · peak 130 · Updated 2026-12-11 20:13 UTC · Today partial · Snapshot b53f7fc9ab</text>
+    <text x="70" y="58" fill="#8b949e" font-size="12">@dturovskiy · Nov 13, 2026 → Dec 12, 2026</text>
+    <text x="70" y="78" fill="#8b949e" font-size="12" opacity="0.94">30 days · 644 contributions · 30 active days · peak 130 · Updated 2026-12-12 10:37 UTC · Today partial · Snapshot 1dfd07f15b</text>
     <g transform="translate(896,30)" font-size="12" fill="#8b949e">
       <rect x="3" y="-5" width="17" height="8" rx="2" fill="#39d353"/>
       <text x="33" y="4">Daily</text>
@@ -27,43 +27,43 @@
     <line x1="70" y1="348.00" x2="1078" y2="348.00" stroke="#21262d" stroke-width="1" opacity="0.9"/>
     <text x="56" y="352.00" fill="#8b949e" font-size="12" text-anchor="end" opacity="0.82">0</text>
     <g data-chart-series="daily-bars">
-      <rect data-series="daily" x="74.8" y="333.91" width="24" height="14.09" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="108.4" y="337.04" width="24" height="10.96" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="142" y="307.3" width="24" height="40.7" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="175.6" y="316.69" width="24" height="31.31" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="209.2" y="344.87" width="24" height="3.13" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="242.8" y="313.56" width="24" height="34.44" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="276.4" y="285.38" width="24" height="62.62" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="310" y="277.55" width="24" height="70.45" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="343.6" y="343.3" width="24" height="4.7" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="377.2" y="308.86" width="24" height="39.14" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="410.8" y="286.95" width="24" height="61.05" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="444.4" y="338.61" width="24" height="9.39" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="478" y="332.35" width="24" height="15.65" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="511.6" y="318.26" width="24" height="29.74" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="545.2" y="346.43" width="24" height="1.57" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="578.8" y="322.95" width="24" height="25.05" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="612.4" y="344.87" width="24" height="3.13" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="646" y="308.86" width="24" height="39.14" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="679.6" y="341.74" width="24" height="6.26" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="713.2" y="260.33" width="24" height="87.67" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="746.8" y="301.04" width="24" height="46.96" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="780.4" y="313.56" width="24" height="34.44" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="814" y="294.77" width="24" height="53.23" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="847.6" y="144.49" width="24" height="203.51" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="881.2" y="341.74" width="24" height="6.26" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="914.8" y="344.87" width="24" height="3.13" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="948.4" y="337.04" width="24" height="10.96" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="982" y="319.82" width="24" height="28.18" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="1015.6" y="329.21" width="24" height="18.79" rx="1.8" fill="#39d353" opacity="0.82"/>
-    <rect data-series="daily" x="1049.2" y="326.08" width="24" height="21.92" rx="1.8" fill="#56d364" opacity="1"/>
+      <rect data-series="daily" x="74.8" y="337.04" width="24" height="10.96" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="108.4" y="307.3" width="24" height="40.7" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="142" y="316.69" width="24" height="31.31" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="175.6" y="344.87" width="24" height="3.13" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="209.2" y="313.56" width="24" height="34.44" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="242.8" y="285.38" width="24" height="62.62" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="276.4" y="277.55" width="24" height="70.45" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="310" y="343.3" width="24" height="4.7" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="343.6" y="308.86" width="24" height="39.14" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="377.2" y="286.95" width="24" height="61.05" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="410.8" y="338.61" width="24" height="9.39" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="444.4" y="332.35" width="24" height="15.65" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="478" y="318.26" width="24" height="29.74" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="511.6" y="346.43" width="24" height="1.57" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="545.2" y="322.95" width="24" height="25.05" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="578.8" y="344.87" width="24" height="3.13" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="612.4" y="308.86" width="24" height="39.14" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="646" y="341.74" width="24" height="6.26" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="679.6" y="260.33" width="24" height="87.67" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="713.2" y="301.04" width="24" height="46.96" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="746.8" y="313.56" width="24" height="34.44" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="780.4" y="294.77" width="24" height="53.23" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="814" y="144.49" width="24" height="203.51" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="847.6" y="341.74" width="24" height="6.26" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="881.2" y="344.87" width="24" height="3.13" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="914.8" y="337.04" width="24" height="10.96" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="948.4" y="319.82" width="24" height="28.18" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="982" y="329.21" width="24" height="18.79" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="1015.6" y="324.52" width="24" height="23.48" rx="1.8" fill="#39d353" opacity="0.82"/>
+    <rect data-series="daily" x="1049.2" y="344.87" width="24" height="3.13" rx="1.8" fill="#56d364" opacity="1"/>
     </g>
-    <path data-series="trend" d="M 86.80 328.54 C 98.00 328.54, 109.20 328.54, 120.40 328.54 C 131.60 328.54, 142.80 324.66, 154.00 324.06 C 165.20 323.47, 176.40 322.95, 187.60 322.95 C 198.80 322.95, 210.00 323.41, 221.20 323.41 C 232.40 323.41, 243.60 320.18, 254.80 320.04 C 266.00 319.90, 277.20 319.96, 288.40 319.82 C 299.60 319.68, 310.80 311.78, 322.00 311.78 C 333.20 311.78, 344.40 312.55, 355.60 312.67 C 366.80 312.79, 378.00 312.89, 389.20 312.89 C 400.40 312.89, 411.60 309.14, 422.80 308.64 C 434.00 308.15, 445.20 307.75, 456.40 307.75 C 467.60 307.75, 478.80 309.29, 490.00 310.43 C 501.20 311.57, 512.40 313.01, 523.60 315.13 C 534.80 317.25, 546.00 324.97, 557.20 324.97 C 568.40 324.97, 579.60 322.06, 590.80 322.06 C 602.00 322.06, 613.20 325.90, 624.40 327.20 C 635.60 328.49, 646.80 330.06, 658.00 330.33 C 669.20 330.59, 680.40 330.78, 691.60 330.78 C 702.80 330.78, 714.00 321.82, 725.20 320.50 C 736.40 319.17, 747.60 319.11, 758.80 318.04 C 770.00 316.96, 781.20 314.79, 792.40 313.34 C 803.60 311.90, 814.80 311.67, 826.00 309.32 C 837.20 306.97, 848.40 280.69, 859.60 280.69 C 870.80 280.69, 882.00 285.11, 893.20 285.38 C 904.40 285.66, 915.60 285.55, 926.80 285.84 C 938.00 286.13, 949.20 295.36, 960.40 296.79 C 971.60 298.23, 982.80 298.66, 994.00 299.47 C 1005.20 300.28, 1016.40 300.71, 1027.60 301.71 C 1038.80 302.70, 1050.00 304.69, 1061.20 306.19" fill="none" stroke="#58a6ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.94" vector-effect="non-scaling-stroke"/>
-    <text x="86.80" y="389" fill="#8b949e" font-size="12" text-anchor="start" opacity="0.86">Nov 12</text>
-    <text x="288.40" y="389" fill="#8b949e" font-size="12" text-anchor="middle" opacity="0.86">Nov 18</text>
-    <text x="490.00" y="389" fill="#8b949e" font-size="12" text-anchor="middle" opacity="0.86">Nov 24</text>
-    <text x="658.00" y="389" fill="#8b949e" font-size="12" text-anchor="middle" opacity="0.86">Nov 29</text>
-    <text x="859.60" y="389" fill="#8b949e" font-size="12" text-anchor="middle" opacity="0.86">Dec 05</text>
-    <text x="1061.20" y="389" fill="#8b949e" font-size="12" text-anchor="end" opacity="0.86">Dec 11</text>
+    <path data-series="trend" d="M 86.80 328.54 C 98.00 327.05, 109.20 324.66, 120.40 324.06 C 131.60 323.47, 142.80 322.95, 154.00 322.95 C 165.20 322.95, 176.40 323.41, 187.60 323.41 C 198.80 323.41, 210.00 320.18, 221.20 320.04 C 232.40 319.90, 243.60 319.96, 254.80 319.82 C 266.00 319.68, 277.20 311.78, 288.40 311.78 C 299.60 311.78, 310.80 312.55, 322.00 312.67 C 333.20 312.79, 344.40 312.89, 355.60 312.89 C 366.80 312.89, 378.00 309.14, 389.20 308.64 C 400.40 308.15, 411.60 307.75, 422.80 307.75 C 434.00 307.75, 445.20 309.29, 456.40 310.43 C 467.60 311.57, 478.80 313.01, 490.00 315.13 C 501.20 317.25, 512.40 324.97, 523.60 324.97 C 534.80 324.97, 546.00 322.06, 557.20 322.06 C 568.40 322.06, 579.60 325.90, 590.80 327.20 C 602.00 328.49, 613.20 330.06, 624.40 330.33 C 635.60 330.59, 646.80 330.78, 658.00 330.78 C 669.20 330.78, 680.40 321.82, 691.60 320.50 C 702.80 319.17, 714.00 319.11, 725.20 318.04 C 736.40 316.96, 747.60 314.79, 758.80 313.34 C 770.00 311.90, 781.20 311.67, 792.40 309.32 C 803.60 306.97, 814.80 280.69, 826.00 280.69 C 837.20 280.69, 848.40 285.11, 859.60 285.38 C 870.80 285.66, 882.00 285.55, 893.20 285.84 C 904.40 286.13, 915.60 295.36, 926.80 296.79 C 938.00 298.23, 949.20 298.66, 960.40 299.47 C 971.60 300.28, 982.80 300.73, 994.00 301.71 C 1005.20 302.69, 1016.40 303.49, 1027.60 305.95 C 1038.80 308.42, 1050.00 325.04, 1061.20 334.58" fill="none" stroke="#58a6ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.94" vector-effect="non-scaling-stroke"/>
+    <text x="86.80" y="389" fill="#8b949e" font-size="12" text-anchor="start" opacity="0.86">Nov 13</text>
+    <text x="288.40" y="389" fill="#8b949e" font-size="12" text-anchor="middle" opacity="0.86">Nov 19</text>
+    <text x="490.00" y="389" fill="#8b949e" font-size="12" text-anchor="middle" opacity="0.86">Nov 25</text>
+    <text x="658.00" y="389" fill="#8b949e" font-size="12" text-anchor="middle" opacity="0.86">Nov 30</text>
+    <text x="859.60" y="389" fill="#8b949e" font-size="12" text-anchor="middle" opacity="0.86">Dec 06</text>
+    <text x="1061.20" y="389" fill="#8b949e" font-size="12" text-anchor="end" opacity="0.86">Dec 12</text>
   </g>
 </svg>
