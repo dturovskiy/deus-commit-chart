@@ -96,12 +96,12 @@ test('generated output directories and diagnostic files stay untracked', () => {
     'Generated or temporary artifacts must not be committed on main');
 });
 
-test('brand logo is retained, obsolete MIA-specific wrapper is retired', () => {
+test('brand logo is retained, CLI examples stay portable', () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'assets/deus-apps-logo.svg')),
     'Owner brand asset must remain in source history');
-  assert.equal(fs.existsSync(path.join(ROOT, 'run-mia-commit-chart.sh')), false,
-    'Old project-specific helper should not be restored');
+  const wrappers = fs.readdirSync(ROOT).filter(name => /^run-.*commit-chart\.sh$/i.test(name));
+  assert.deepEqual(wrappers, [], 'Use the portable CLI instead of project-specific wrappers');
   const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
-  assert.doesNotMatch(readme, /run-mia-commit-chart\.sh|mia-platform/);
+  assert.doesNotMatch(readme, /run-[\w.-]+-commit-chart\.sh|\b(?!cross-platform\b)[\w-]+-platform\b/i);
   assert.match(readme, /node generate-commit-chart\.js/);
 });
