@@ -131,13 +131,13 @@ test('external GitHub Actions are pinned to reviewed full release SHAs', () => {
   assert.doesNotMatch(publish, /\bcache:\s*npm\b/);
 });
 
-test('tagged Marketplace consumer runs only on explicit dispatch and uses remote v1.5.3', () => {
+test('tagged Marketplace consumer runs only on explicit dispatch and uses remote v1.5.4', () => {
   const content = workflow('marketplace-consumer.yml');
   const header = triggerSection(content);
   assert.match(header, /\non:\n  workflow_dispatch:\n/);
   assert.doesNotMatch(header, /\n  (?:push|pull_request|schedule):/);
   assert.match(header, /\npermissions:\n  contents: read/);
-  assert.equal((content.match(/uses: dturovskiy\/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb # v1\.5\.3/g) || []).length, 2);
+  assert.equal((content.match(/uses: dturovskiy\/deus-commit-chart@b7ebdd6746cfc25360642429186b6599f5ba22d1 # v1\.5\.4/g) || []).length, 2);
   assert.match(content, /source: local/);
   assert.match(content, /source: github/);
   assert.match(content, /node verify-activity-assets\.js/);
@@ -148,25 +148,40 @@ test('tagged Marketplace consumer runs only on explicit dispatch and uses remote
   assert.match(content, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
 });
 
+test('both Marketplace consumer modes assert their own downstream output values', () => {
+  const content = workflow('marketplace-consumer.yml');
+  for (const [name, id] of [
+    ['Validate installed release outputs (local)', 'local'],
+    ['Verify installed GitHub release data and public privacy policy', 'github'],
+  ]) {
+    const step = content.split('      - name: ' + name + '\n')[1]?.split('\n      - name: ')[0];
+    assert.ok(step, name);
+    assert.ok(step.includes('OUTPUT_DIR: ${{ steps.' + id + '.outputs.output-dir }}'), id);
+    assert.ok(step.includes('INDEX_HTML: ${{ steps.' + id + '.outputs.index-html }}'), id);
+    assert.ok(step.includes('test "$OUTPUT_DIR" = "$GITHUB_WORKSPACE/.tmp/consumer-' + id + '"'), id);
+    assert.ok(step.includes('test "$INDEX_HTML" = "$OUTPUT_DIR/index.html"'), id);
+  }
+});
+
 test('Marketplace release version and documented security support stay aligned', () => {
   const security = fs.readFileSync(path.join(__dirname, '../SECURITY.md'), 'utf8');
-  assert.match(security, /supported released Action, \*\*v1\.5\.3\*\*/);
+  assert.match(security, /supported released Action, \*\*v1\.5\.4\*\*/);
   assert.doesNotMatch(security, /@v1\.5\.1|latest supported release, \*\*v1\.5\.1/);
   const readme = fs.readFileSync(path.join(__dirname, '../README.md'), 'utf8');
   assert.doesNotMatch(readme, /it still checks GitHub every six hours/);
-  assert.match(readme, /uses: dturovskiy\/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb # v1\.5\.3/);
-  assert.match(security, /9a7a5433bdef48e775bb56c910d1feb2dde999fb/);
+  assert.match(readme, /uses: dturovskiy\/deus-commit-chart@b7ebdd6746cfc25360642429186b6599f5ba22d1 # v1\.5\.4/);
+  assert.match(security, /b7ebdd6746cfc25360642429186b6599f5ba22d1/);
   assert.match(readme, /Pushes to other repositories do not invoke this publisher/);
   const workflowContent = workflow('publish-pages.yml');
   assert.match(triggerSection(workflowContent), /\n  push:\n    branches: \[main\]/);
 });
 
-test('the upcoming Marketplace release version is consistent in npm metadata', () => {
+test('the published Marketplace release version is consistent in npm metadata', () => {
   const pkg = require('../package.json');
   const lock = require('../package-lock.json');
   assert.equal(pkg.version, '1.5.4');
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
   const changelog = fs.readFileSync(path.join(__dirname, '../CHANGELOG.md'), 'utf8');
-  assert.match(changelog, /^## 1\.5\.4 \(unreleased\)$/m);
+  assert.match(changelog, /^## 1\.5\.4$/m);
 });

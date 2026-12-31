@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5.4 (unreleased)
+## 1.5.4
 
 - Require complete, typed manifest metadata and an exact mapping between requested ranges and SVG files; cross-check source, user, dates and partial-day state with HTML.
 - Validate the generated SVG grammar and XML characters independently before publication, including rehashed malformed artifacts.

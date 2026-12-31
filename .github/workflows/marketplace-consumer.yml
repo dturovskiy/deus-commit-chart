@@ -35,7 +35,7 @@ jobs:
 
       - name: Consume exact released Action by remote tag in offline/local mode
         id: local
-        uses: dturovskiy/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb # v1.5.3
+        uses: dturovskiy/deus-commit-chart@b7ebdd6746cfc25360642429186b6599f5ba22d1 # v1.5.4
         with:
           source: local
           repo: /tmp/deus-marketplace-consumer
@@ -61,7 +61,7 @@ jobs:
 
       - name: Consume exact released Action via authenticated GraphQL
         id: github
-        uses: dturovskiy/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb # v1.5.3
+        uses: dturovskiy/deus-commit-chart@b7ebdd6746cfc25360642429186b6599f5ba22d1 # v1.5.4
         with:
           source: github
           username: ${{ github.repository_owner }}
@@ -74,8 +74,11 @@ jobs:
         shell: bash
         env:
           OUTPUT_DIR: ${{ steps.github.outputs.output-dir }}
+          INDEX_HTML: ${{ steps.github.outputs.index-html }}
         run: |
           set -euo pipefail
+          test "$OUTPUT_DIR" = "$GITHUB_WORKSPACE/.tmp/consumer-github"
+          test "$INDEX_HTML" = "$OUTPUT_DIR/index.html"
           node verify-activity-assets.js "$OUTPUT_DIR"
           python3 ci/validate-svg.py "$OUTPUT_DIR"
           node - "$OUTPUT_DIR" <<'NODE'
