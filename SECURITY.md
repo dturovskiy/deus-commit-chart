@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security and privacy fixes are applied to the latest supported released Action, **v1.5.3**. The historical signed major tag `v1` currently resolves to **v1.4.1** and does **not** automatically include these fixes. Prefer `dturovskiy/deus-commit-chart@v1.5.3` or its verified immutable commit SHA. Changes on the default branch do not alter the immutable released `v1.5.3` Action.
+Security and privacy fixes are applied to the latest supported released Action, **v1.5.3** (verified commit `9a7a5433bdef48e775bb56c910d1feb2dde999fb`). The legacy signed major tag `v1` still resolves to v1.4.1. Both `v1` and `v1.4.1` are historical, unsupported references; neither is automatically upgraded. Prefer the verified full commit SHA; a version tag alone is not a guarantee of immutability. Default-branch source and an unreleased candidate are not supported Marketplace releases. Support transfers only after the next release has been published and verified; no historical tags are moved by this policy.
 
 ## Reporting a vulnerability
 

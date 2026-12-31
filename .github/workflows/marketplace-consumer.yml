@@ -35,7 +35,7 @@ jobs:
 
       - name: Consume exact released Action by remote tag in offline/local mode
         id: local
-        uses: dturovskiy/deus-commit-chart@v1.5.3
+        uses: dturovskiy/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb # v1.5.3
         with:
           source: local
           repo: /tmp/deus-marketplace-consumer
@@ -61,7 +61,7 @@ jobs:
 
       - name: Consume exact released Action via authenticated GraphQL
         id: github
-        uses: dturovskiy/deus-commit-chart@v1.5.3
+        uses: dturovskiy/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb # v1.5.3
         with:
           source: github
           username: ${{ github.repository_owner }}

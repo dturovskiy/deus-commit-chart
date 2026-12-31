@@ -137,7 +137,7 @@ test('tagged Marketplace consumer runs only on explicit dispatch and uses remote
   assert.match(header, /\non:\n  workflow_dispatch:\n/);
   assert.doesNotMatch(header, /\n  (?:push|pull_request|schedule):/);
   assert.match(header, /\npermissions:\n  contents: read/);
-  assert.equal((content.match(/uses: dturovskiy\/deus-commit-chart@v1\.5\.3/g) || []).length, 2);
+  assert.equal((content.match(/uses: dturovskiy\/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb # v1\.5\.3/g) || []).length, 2);
   assert.match(content, /source: local/);
   assert.match(content, /source: github/);
   assert.match(content, /node verify-activity-assets\.js/);
@@ -154,6 +154,8 @@ test('Marketplace release version and documented security support stay aligned',
   assert.doesNotMatch(security, /@v1\.5\.1|latest supported release, \*\*v1\.5\.1/);
   const readme = fs.readFileSync(path.join(__dirname, '../README.md'), 'utf8');
   assert.doesNotMatch(readme, /it still checks GitHub every six hours/);
+  assert.match(readme, /uses: dturovskiy\/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb # v1\.5\.3/);
+  assert.match(security, /9a7a5433bdef48e775bb56c910d1feb2dde999fb/);
   assert.match(readme, /Pushes to other repositories do not invoke this publisher/);
   const workflowContent = workflow('publish-pages.yml');
   assert.match(triggerSection(workflowContent), /\n  push:\n    branches: \[main\]/);
@@ -162,9 +164,9 @@ test('Marketplace release version and documented security support stay aligned',
 test('the upcoming Marketplace release version is consistent in npm metadata', () => {
   const pkg = require('../package.json');
   const lock = require('../package-lock.json');
-  assert.equal(pkg.version, '1.5.3');
+  assert.equal(pkg.version, '1.5.4');
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
   const changelog = fs.readFileSync(path.join(__dirname, '../CHANGELOG.md'), 'utf8');
-  assert.match(changelog, /^## 1\.5\.3$/m);
+  assert.match(changelog, /^## 1\.5\.4 \(unreleased\)$/m);
 });

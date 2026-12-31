@@ -29,7 +29,7 @@ function makeDirectory(parent, name, timestamp, sourceCommit = SHA_A, lastDayCou
   const filename = path.join(dir, 'manifest.json');
   const manifest = JSON.parse(fs.readFileSync(filename, 'utf8'));
   manifest.sourceCommit = sourceCommit;
-  manifest.workflowRun = String(name);
+  manifest.workflowRun = String([...name].reduce((n, c) => n * 31 + c.charCodeAt(0), 0));
   fs.writeFileSync(filename, JSON.stringify(manifest, null, 2) + '\n');
   return dir;
 }

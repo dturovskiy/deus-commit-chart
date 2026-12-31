@@ -4,6 +4,7 @@
 Uses only Python's standard library. It is a release CI gate, not a runtime
 dependency for the reusable GitHub Action or the local Node CLI.
 """
+import math
 import pathlib
 import re
 import sys
@@ -17,8 +18,6 @@ def check_svg(path: pathlib.Path) -> None:
     text = path.read_text(encoding="utf-8")
     if "<!DOCTYPE" in text.upper() or "<!ENTITY" in text.upper():
         raise ValueError(f"{path}: DTD/entity declarations are forbidden")
-    if re.search(r"\b(?:NaN|Infinity)\b", text):
-        raise ValueError(f"{path}: nonfinite SVG geometry")
     root = ET.fromstring(text)
     if root.tag != f"{{{SVG_NS}}}svg":
         raise ValueError(f"{path}: root is not an SVG element")
@@ -38,8 +37,20 @@ def check_svg(path: pathlib.Path) -> None:
             daily_bars += 1
         if local_name == "g" and node.get("data-chart-series") == "daily-bars":
             daily_groups += 1
+        # Only numeric geometry attributes are checked, not legitimate text.
+        numeric = {"x", "y", "x1", "x2", "y1", "y2", "width", "height", "rx",
+                   "offset", "stop-opacity", "stroke-width", "font-size",
+                   "font-weight", "letter-spacing", "opacity"}
+        number = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
         for key, value in node.attrib.items():
             name = key.rsplit("}", 1)[-1].lower()
+            if name in numeric and (not re.fullmatch(number, value) or not math.isfinite(float(value))):
+                raise ValueError(f"{path}: invalid SVG geometry attribute {name}")
+            if name in {"d", "viewbox", "transform"}:
+                if re.search(r"\b(?:NaN|Infinity)\b", value, re.I) or any(
+                    not math.isfinite(float(n)) for n in re.findall(number, value)
+                ):
+                    raise ValueError(f"{path}: nonfinite SVG geometry")
             if name in {"href", "src"} and (
                 value.startswith(("http:", "https:", "//", "data:", "javascript:"))
             ):

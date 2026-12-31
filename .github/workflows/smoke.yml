@@ -65,6 +65,7 @@ jobs:
           git commit -m "fixture: today two"
 
       - name: Smoke composite GitHub Action
+        id: generate_chart
         uses: ./
         with:
           source: local
@@ -78,8 +79,15 @@ jobs:
 
       - name: Verify composite Action output
         shell: bash
+        env:
+          CHART_OUTPUT_DIR: ${{ steps.generate_chart.outputs.output-dir }}
+          CHART_INDEX_HTML: ${{ steps.generate_chart.outputs.index-html }}
         run: |
           set -euo pipefail
+          test "$CHART_OUTPUT_DIR" = "$GITHUB_WORKSPACE/.tmp/action-smoke"
+          test "$CHART_INDEX_HTML" = "$CHART_OUTPUT_DIR/index.html"
+          test -d "$CHART_OUTPUT_DIR"
+          test -s "$CHART_INDEX_HTML"
           test -s .tmp/action-smoke/index.html
           node verify-activity-assets.js .tmp/action-smoke
           python3 ci/validate-svg.py .tmp/action-smoke
@@ -93,7 +101,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node ci/browser-smoke.js .tmp/action-smoke/index.html
+          node ci/browser-smoke.js .tmp/action-smoke/index.html github-compact
           node build-activity-assets.js \
             --source local \
             --repo /tmp/deus-commit-chart-fixture \
@@ -104,7 +112,7 @@ jobs:
             --title "Light theme Chromium QA"
           node verify-activity-assets.js .tmp/browser-light
           python3 ci/validate-svg.py .tmp/browser-light
-          node ci/browser-smoke.js .tmp/browser-light/index.html
+          node ci/browser-smoke.js .tmp/browser-light/index.html github-light
 
       - name: Rehearse failed publish and forward-only rollback on a local test remote
         shell: bash

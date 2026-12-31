@@ -91,7 +91,7 @@ function createAssetBundle(sourceData, opts = {}) {
     const total = subset.reduce((sum, p) => sum + p.commits, 0);
     const name = 'activity-' + days + 'd.svg';
     const svg = renderModernSvg(options.title, '', meta, data, days, renderOptions);
-    if (!svg.startsWith('<svg ') || /<script\b|<foreignObject\b|NaN|Infinity|href\s*=\s*["']https?:/i.test(svg) ||
+    if (!svg.startsWith('<svg ') ||
         !svg.includes(days + ' days · ' + total + ' ' + (meta.source === 'local' ? 'commits' : 'contributions')) ||
         !svg.includes('Snapshot ' + meta.snapshotId.slice(0, 10))) {
       throw new Error('SVG validation failed for ' + name);

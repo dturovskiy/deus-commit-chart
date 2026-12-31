@@ -12,7 +12,10 @@ const { pathToFileURL } = require('node:url');
 const { setTimeout: sleep } = require('node:timers/promises');
 
 function chromeBinary() {
-  if (process.env.CHROME_BIN && fs.existsSync(process.env.CHROME_BIN)) return process.env.CHROME_BIN;
+  if (process.env.CHROME_BIN) {
+    assert.ok(fs.existsSync(process.env.CHROME_BIN), 'Explicit CHROME_BIN unavailable');
+    return process.env.CHROME_BIN;
+  }
   for(const name of ['google-chrome','google-chrome-stable','chromium','chromium-browser']) {
     const found=spawnSync('which',[name],{encoding:'utf8'});
     if(found.status===0) return found.stdout.trim();
@@ -22,9 +25,10 @@ function chromeBinary() {
 
 class CDP {
   constructor(socket) {
-    this.socket=socket;this.nextId=0;this.pending=new Map();this.requests=[];
+    this.socket=socket;this.nextId=0;this.pending=new Map();this.requests=[];this.errors=[];
     socket.addEventListener('message', ({data})=>{
       const msg=JSON.parse(data);
+      if(msg.method==='Runtime.exceptionThrown' || (msg.method==='Runtime.consoleAPICalled' && msg.params?.type==='error') || (msg.method==='Log.entryAdded' && msg.params?.entry?.level==='error')) this.errors.push(msg.method);
       if(msg.method==='Network.requestWillBeSent')this.requests.push(msg.params?.request?.url);
       const pending=this.pending.get(msg.id);
       if(!pending)return;
@@ -57,14 +61,93 @@ async function waitUntil(task, maxMs=12000) {
   }
   throw Error('Browser condition timed out: '+errors.slice(-2).join('; '));
 }
+// Match the actual structured Chromium sandbox page, not legacy text labels.
+// Additional rows (e.g. TSYNC or ptrace) do not substitute for required rows.
+const SANDBOX_REQUIRED = Object.freeze({
+  'Layer 1 Sandbox': 'Namespace',
+  'PID namespaces': 'Yes',
+  'Network namespaces': 'Yes',
+  'Seccomp-BPF sandbox': 'Yes'
+});
+const SANDBOX_ADEQUATE = 'You are adequately sandboxed.';
+const SANDBOX_TIMEOUT_MS = 5000;
+const SANDBOX_SNAPSHOT_JS = `(() => {
+  if (document.readyState !== 'complete' || location.href !== 'chrome://sandbox/') return null;
+  return {
+    rows: Array.from(document.querySelectorAll('tr'),
+      row => Array.from(row.cells, cell => cell.innerText)),
+    body: document.body?.innerText ?? ''
+  };
+})()`;
+
+function sandboxStatusReady(status) {
+  return status && Array.isArray(status.rows) && typeof status.body === 'string' &&
+    Object.keys(SANDBOX_REQUIRED).every(label => status.rows.some(row =>
+      Array.isArray(row) && typeof row[0] === 'string' && row[0].trim() === label &&
+      typeof row[1] === 'string' && row[1].trim())) &&
+    status.body.toLowerCase().includes('adequately sandboxed');
+}
+
+function sandboxStatusValid(status) {
+  if (!status || !Array.isArray(status.rows) || typeof status.body !== 'string') return false;
+  const found = new Set();
+  for (const row of status.rows) {
+    if (!Array.isArray(row) || !row.every(cell => typeof cell === 'string')) return false;
+    const label = row[0]?.trim();
+    if (!Object.hasOwn(SANDBOX_REQUIRED, label)) continue;
+    if (row.length !== 2 || found.has(label) || row[1].trim() !== SANDBOX_REQUIRED[label]) return false;
+    found.add(label);
+  }
+  const verdicts = status.body.split(/\r?\n/).map(line => line.trim())
+    .filter(line => line.toLowerCase().includes('adequately sandboxed'));
+  return found.size === Object.keys(SANDBOX_REQUIRED).length &&
+    verdicts.length === 1 && verdicts[0] === SANDBOX_ADEQUATE;
+}
+
+async function verifySandboxStatus(cdp, timeoutMs = SANDBOX_TIMEOUT_MS) {
+  // One deadline covers both readiness polling and an unanswered CDP request.
+  // Validate exactly the completed snapshot, never a later re-read or a text fallback.
+  const expired = Symbol('sandbox deadline');
+  let timer, lastStatus = null, lastError = '';
+  const deadline = new Promise(resolve => { timer = setTimeout(() => resolve(expired), timeoutMs); });
+  try {
+    while (true) {
+      const result = await Promise.race([
+        Promise.resolve().then(() => cdp.eval(SANDBOX_SNAPSHOT_JS))
+          .then(status => ({status}), error => ({error})),
+        deadline
+      ]);
+      if (result === expired) break;
+      if ('error' in result) {
+        lastError = String(result.error);
+      } else {
+        lastStatus = result.status;
+        if (sandboxStatusReady(lastStatus)) {
+          assert.ok(sandboxStatusValid(lastStatus),
+            'Native Chromium namespace/seccomp sandbox not verified: ' + JSON.stringify(lastStatus));
+          return;
+        }
+      }
+      if (await Promise.race([sleep(100), deadline]) === expired) break;
+    }
+    throw Error('Native Chromium sandbox status incomplete: ' + JSON.stringify(lastStatus) +
+      (lastError ? '; CDP error: ' + lastError : ''));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function main() {
   assert.ok(process.argv[2], 'Usage: node ci/browser-smoke.js generated/index.html');
   const html=path.resolve(process.argv[2]);
+  const theme=process.argv[3] || 'github-compact';
+  assert.ok(['github-compact','github-light'].includes(theme), 'Unknown theme');
+  const scenario=fs.readFileSync(path.join(__dirname,'browser-scenario.js'),'utf8');
   assert.ok(fs.statSync(html).size>0);
   assert.equal(typeof WebSocket,'function','Node 22 built-in WebSocket required');
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'deus-chromium-'));
   const browser=spawn(chromeBinary(),[
-    '--headless=new','--no-sandbox','--disable-gpu',
+    '--headless=new','--disable-gpu',
     '--disable-dev-shm-usage','--disable-background-networking',
     '--no-first-run','--no-default-browser-check',
     '--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'
@@ -91,61 +174,35 @@ async function main() {
     });
     const cdp=new CDP(socket);
     await cdp.send('Page.enable');
+    await cdp.send('Page.navigate',{url:'chrome://sandbox'});
+    await verifySandboxStatus(cdp);
+    console.log('SANDBOX_PASS: Chromium namespace and seccomp');
     await cdp.send('Runtime.enable');
+    await cdp.send('Log.enable');
     await cdp.send('Network.enable');
+    const runPhase = async phase => assert.equal(
+      await cdp.eval('('+scenario+')('+JSON.stringify(phase)+','+JSON.stringify(theme)+')'),
+      phase+':'+theme);
     await cdp.send('Emulation.setDeviceMetricsOverride',
       {width:1280,height:800,deviceScaleFactor:1,mobile:false});
     await cdp.send('Page.navigate',{url:pathToFileURL(html).href});
     await waitUntil(()=>cdp.eval("document.readyState==='complete' && document.querySelector('#stat-total')?.textContent !== '—'"));
 
-    for(const range of [30,90,365]) {
-      await cdp.eval("document.querySelector('button[data-range=\""+range+"\"]').click()");
-      const view=await cdp.eval("({active:document.querySelector('button[aria-pressed=\"true\"]')?.dataset.range,total:document.querySelector('#stat-total').textContent,chart:document.querySelector('#chart').innerHTML,hash:location.hash,peak:document.querySelector('#stat-peak').textContent})");
-      assert.equal(view.active,String(range));
-      assert.equal(view.total,'3');
-      assert.equal(view.hash,'#'+range+'d');
-      assert.match(view.chart,/data-chart-series="daily-bars"/);
-      assert.match(view.chart,/data-series="trend"/);
-      assert.match(view.peak,/2/);
-    }
-    const tooltip=await cdp.eval("(()=>{const chart=document.querySelector('#chart');const r=chart.getBoundingClientRect();const payload=JSON.parse(document.getElementById('chart-data').textContent);const layout=payload.layout;const x=r.left+r.width*(layout.width-layout.pad.right-0.1)/layout.width;chart.dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:r.top+60,bubbles:true}));return {visible:getComputedStyle(document.querySelector('#tooltip')).display,html:document.querySelector('#tooltip').innerHTML};})()");
-    assert.equal(tooltip.visible,'block');
-    assert.match(tooltip.html,/>Daily<\/span><b>2<\/b>/);
-    assert.match(tooltip.html,/>7d trend<\/span><b>/);
-
+    await runPhase('desktop');
     console.log('BROWSER_CHECK: desktop range switching and tooltip passed');
-    // Genuine narrow-viewport CSS/layout, not jsdom or mock DOM.
     await cdp.send('Emulation.setDeviceMetricsOverride',
       {width:390,height:844,deviceScaleFactor:1,mobile:true});
     await cdp.send('Page.reload',{ignoreCache:true});
     await waitUntil(()=>cdp.eval("document.readyState==='complete' && document.querySelector('#stat-total')?.textContent === '3'"));
-    const mobile=await cdp.eval("(()=>{const scroller=document.querySelector('#chart-scroll');return {innerWidth:innerWidth,bodyWidth:document.documentElement.scrollWidth,chartWidth:document.getElementById('chart').getBoundingClientRect().width,clientWidth:scroller.clientWidth,scrollWidth:scroller.scrollWidth,scrollLeft:scroller.scrollLeft,hint:getComputedStyle(document.querySelector('#chart-scroll-hint')).display,focusable:scroller.tabIndex,accessible:document.getElementById('chart').getAttribute('aria-label')}})()");
-    assert.equal(mobile.innerWidth,390);
-    assert.ok(mobile.bodyWidth<=mobile.innerWidth+1,JSON.stringify(mobile));
-    assert.ok(mobile.chartWidth>mobile.clientWidth,JSON.stringify(mobile));
-    assert.ok(mobile.scrollWidth>mobile.clientWidth,JSON.stringify(mobile));
-    assert.ok(mobile.scrollLeft>0,JSON.stringify(mobile));
-    assert.notEqual(mobile.hint,'none');
-    assert.equal(mobile.focusable,0);
-    assert.ok(mobile.accessible);
-    console.log('BROWSER_CHECK: 390px mobile layout and scroll passed');
-    // Exercise all ranges at the real narrow viewport, not only the default.
-    for (const range of [30,90,365]) {
-      await cdp.eval("document.querySelector('button[data-range=\\\""+range+"\\\"]').click()");
-      const narrow = await cdp.eval("(()=>{const s=document.querySelector('#chart-scroll');const svg=document.querySelector('#chart');return {active:document.querySelector('button[aria-pressed=\\\"true\\\"]')?.dataset.range,bodyWidth:document.documentElement.scrollWidth,clientWidth:s.clientWidth,scrollWidth:s.scrollWidth,accessible:svg.getAttribute('aria-label'),barSeries:!!svg.querySelector('[data-chart-series=\\\"daily-bars\\\"]'),trend:!!svg.querySelector('[data-series=\\\"trend\\\"]')}})()");
-      assert.equal(narrow.active,String(range));
-      assert.ok(narrow.bodyWidth<=391,'Narrow layout overflow: '+JSON.stringify(narrow));
-      assert.ok(narrow.scrollWidth>narrow.clientWidth,'Narrow chart unexpectedly compressed: '+JSON.stringify(narrow));
-      assert.ok(narrow.accessible && narrow.barSeries && narrow.trend,'Missing chart semantics: '+JSON.stringify(narrow));
-    }
-    console.log('BROWSER_CHECK: narrow-viewport 30/90/365 range and SVG semantics passed');
+    await runPhase('mobile');
+    console.log('BROWSER_CHECK: mobile layout, ranges and focus passed');
     // A real key event activates a focused range button via the browser.
-    await cdp.eval("document.querySelector('button[data-range=\"90\"]').focus()");
-    assert.equal(await cdp.eval("document.activeElement?.dataset?.range"),'90');
     await cdp.send('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
     await cdp.send('Input.dispatchKeyEvent',{type:'char',text:'\r',unmodifiedText:'\r',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
     await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
     await waitUntil(()=>cdp.eval("location.hash==='#90d' && document.querySelector('button[data-range=\"90\"]').getAttribute('aria-pressed')==='true'"),3000);
+    await runPhase('keyboard');
+    assert.deepEqual(cdp.errors,[], 'Browser exceptions or console errors');
     assert.equal(cdp.requests.filter(url=>/^https?:\/\//i.test(url||'')).length,0,
       'Self-contained generated HTML must not make remote network requests');
     console.log('REAL_BROWSER_PASS: desktop 30/90/365, tooltip, 390px responsive layout, scroll, keyboard, no HTTP requests');
@@ -160,4 +217,5 @@ async function main() {
     catch {console.error('Browser temp profile cleanup incomplete');}
   }
 }
-main().catch(err=>{console.error('REAL_BROWSER_FAILURE: '+err.message);process.exitCode=1});
+if (require.main === module) main().catch(err=>{console.error('REAL_BROWSER_FAILURE: '+err.message);process.exitCode=1});
+module.exports = {sandboxStatusValid, verifySandboxStatus};

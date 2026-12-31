@@ -7,6 +7,15 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { selectRange } = require('./modern-renderer');
 const { validateContributionSeries } = require('./chart-contract');
+const { validateGeneratedSvg } = require('./svg-contract');
+
+function exactKeys(value, allowed) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).length === allowed.size && Object.keys(value).every(key => allowed.has(key));
+}
+const isUtcInstant = value => typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value) &&
+  Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 19) === value.slice(0, 19);
 
 function verifyDirectory(dir) {
   const root = path.resolve(dir);
@@ -21,26 +30,39 @@ function verifyDirectory(dir) {
   ]);
   const allowedRangeKeys = new Set(['total', 'startDate', 'endDate']);
   const allowedAssetKeys = new Set(['bytes', 'sha256']);
-  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest) ||
-      Object.keys(manifest).some(key => !allowedManifestKeys.has(key)) ||
+  if (!exactKeys(manifest, allowedManifestKeys) ||
       manifest.publicDataPolicy !== 'daily-aggregates-only-v1' ||
       !['github', 'local'].includes(manifest.source)) {
     throw new Error('Unexpected public chart manifest metadata');
   }
   if (!manifest.ranges || typeof manifest.ranges !== 'object' || Array.isArray(manifest.ranges) ||
       Object.entries(manifest.ranges).some(([days, range]) =>
-        !['30', '90', '365'].includes(days) || !range ||
-        typeof range !== 'object' || Array.isArray(range) ||
-        Object.keys(range).some(key => !allowedRangeKeys.has(key))) ||
+        !['30', '90', '365'].includes(days) || !exactKeys(range, allowedRangeKeys) || !Number.isSafeInteger(range.total) || range.total < 0 ||
+        typeof range.startDate !== 'string' || typeof range.endDate !== 'string') ||
       !manifest.assets || typeof manifest.assets !== 'object' || Array.isArray(manifest.assets) ||
-      Object.values(manifest.assets).some(asset => !asset ||
-        typeof asset !== 'object' || Array.isArray(asset) ||
-        Object.keys(asset).some(key => !allowedAssetKeys.has(key)))) {
+      Object.values(manifest.assets).some(asset => !exactKeys(asset, allowedAssetKeys) ||
+        !Number.isSafeInteger(asset.bytes) || asset.bytes <= 0 ||
+        typeof asset.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(asset.sha256))) {
     throw new Error('Unexpected public chart manifest metadata');
   }
-  if (manifest.schemaVersion !== 1 || !/^[a-f0-9]{64}$/.test(manifest.snapshotId) ||
-      !Number.isFinite(Date.parse(manifest.generatedAt))) throw new Error('Invalid build manifest');
-  const expectedNames = Object.keys(manifest.assets || {});
+  if (manifest.schemaVersion !== 1 || typeof manifest.snapshotId !== 'string' || !/^[a-f0-9]{64}$/.test(manifest.snapshotId) ||
+      !isUtcInstant(manifest.generatedAt) ||
+      !Number.isSafeInteger(manifest.calendarDays) || manifest.calendarDays !== 365 ||
+      typeof manifest.currentDayPartial !== 'boolean' ||
+      (manifest.source === 'github' ? typeof manifest.username !== 'string' ||
+        !/^[A-Za-z0-9-]{1,39}$/.test(manifest.username) : manifest.username !== null) ||
+      (manifest.sourceCommit !== null && (typeof manifest.sourceCommit !== 'string' ||
+        !/^[a-f0-9]{40}$/.test(manifest.sourceCommit))) ||
+      (manifest.workflowRun !== null && (typeof manifest.workflowRun !== 'string' ||
+        !/^\d+$/.test(manifest.workflowRun)))) throw new Error('Invalid build manifest');
+  const expectedNames = Object.keys(manifest.assets);
+  const declaredRanges = Object.keys(manifest.ranges);
+  const expectedRangeFiles = declaredRanges.map(days => 'activity-' + days + 'd.svg');
+  if (!declaredRanges.length || expectedNames.length !== expectedRangeFiles.length + 1 ||
+      !expectedNames.includes('index.html') ||
+      expectedRangeFiles.some(name => !Object.hasOwn(manifest.assets, name))) {
+    throw new Error('Manifest ranges and SVG files do not match');
+  }
   const allowedFiles = new Set([...expectedNames, 'manifest.json', '.nojekyll']);
   const actualFiles = fs.readdirSync(root, { withFileTypes: true });
   if (actualFiles.some((entry) => !entry.isFile() || !allowedFiles.has(entry.name)) ||
@@ -79,7 +101,12 @@ function verifyDirectory(dir) {
     throw new Error('Unexpected chart source');
   }
   validateContributionSeries(payload.data, payload.meta);
-  if (payload.meta.snapshotId !== manifest.snapshotId ||
+  if (payload.meta.source !== manifest.source ||
+      payload.meta.username !== manifest.username ||
+      payload.meta.currentDayPartial !== manifest.currentDayPartial ||
+      payload.meta.schemaVersion !== manifest.schemaVersion ||
+      payload.meta.calendarDays !== manifest.calendarDays ||
+      payload.meta.snapshotId !== manifest.snapshotId ||
       payload.meta.generatedAt !== manifest.generatedAt ||
       payload.data[0]?.date !== manifest.rangeStart ||
       payload.data.at(-1)?.date !== manifest.rangeEnd ||
@@ -87,12 +114,13 @@ function verifyDirectory(dir) {
   for (const [days, range] of Object.entries(manifest.ranges)) {
     const data = selectRange(payload.data, Number(days));
     const total = data.reduce((sum, p) => sum + p.commits, 0);
-    const svg = fs.readFileSync(path.join(root, 'activity-' + days + 'd.svg'), 'utf8');
+    const svg = new TextDecoder('utf-8', { fatal: true }).decode(
+      fs.readFileSync(path.join(root, 'activity-' + days + 'd.svg')));
+    validateGeneratedSvg(svg);
     if (total !== range.total || data[0]?.date !== range.startDate ||
       data.at(-1)?.date !== range.endDate ||
       !svg.startsWith('<svg ') || !svg.includes(days + ' days · ' + total + ' ' + (payload.meta.source === 'local' ? 'commits' : 'contributions')) ||
-      !svg.includes('Snapshot ' + manifest.snapshotId.slice(0, 10)) ||
-      /<script\b|<foreignObject\b|NaN|Infinity|href\s*=\s*["']https?:/i.test(svg)) {
+      !svg.includes('Snapshot ' + manifest.snapshotId.slice(0, 10))) {
       throw new Error('SVG numerical/integrity failure: ' + days + 'd');
     }
   }
