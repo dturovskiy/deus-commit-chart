@@ -12,7 +12,7 @@
   <a href="https://github.com/dturovskiy/deus-commit-chart/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/dturovskiy/deus-commit-chart?display_name=tag"></a>
   <a href="https://github.com/dturovskiy/deus-commit-chart/actions/workflows/smoke.yml"><img alt="Smoke CI" src="https://github.com/dturovskiy/deus-commit-chart/actions/workflows/smoke.yml/badge.svg"></a>
   <a href="https://github.com/dturovskiy/deus-commit-chart/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/dturovskiy/deus-commit-chart"></a>
-  <img alt="GitHub Action" src="https://img.shields.io/badge/GitHub%20Action-v1.5.3-2088FF?logo=githubactions&logoColor=white">
+  <img alt="GitHub Action" src="https://img.shields.io/badge/GitHub%20Action-v1.5.4-2088FF?logo=githubactions&logoColor=white">
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ Use the versioned GitHub Action in any workflow:
 
 ```yaml
 - name: Generate contribution charts
-  uses: dturovskiy/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb # v1.5.3
+  uses: dturovskiy/deus-commit-chart@b7ebdd6746cfc25360642429186b6599f5ba22d1 # v1.5.4
   with:
     username: ${{ github.repository_owner }}
     token: ${{ github.token }}
@@ -53,7 +53,7 @@ The Action generates `index.html` plus static `activity-30d.svg`, `activity-90d.
 
 ## Add it to your GitHub profile
 
-The Action **generates files only**. Installing it does not schedule jobs, modify a branch, or update your README. If you want a profile embed, copy the **[complete, opt-in profile workflow](docs/PROFILE_WORKFLOW_EXAMPLE.yml)** to `USERNAME/USERNAME/.github/workflows/activity-chart.yml`. That sample calls the full commit SHA of the released v1.5.3, validates the output, and publishes HTML/SVG to the dedicated `activity-assets` branch without force-pushing.
+The Action **generates files only**. Installing it does not schedule jobs, modify a branch, or update your README. If you want a profile embed, copy the **[complete, opt-in profile workflow](docs/PROFILE_WORKFLOW_EXAMPLE.yml)** to `USERNAME/USERNAME/.github/workflows/activity-chart.yml`. That sample calls the full commit SHA of the released v1.5.4, validates the output, and publishes HTML/SVG to the dedicated `activity-assets` branch without force-pushing.
 
 **Copying the example explicitly enables automatic updates:** it runs after pushes to your **profile repository's `main`**, checks for account-wide GitHub calendar changes at **:07 and :37 UTC** (every 30 minutes), and supports **Actions → Update contribution chart → Run workflow**. There is **no extra app, PAT, backend or cross-repository webhook** required for the usual public contribution calendar. GitHub scheduled jobs can run late or be skipped, and GitHub's README image cache can delay display; **30 minutes is a check cadence, not an update guarantee**. Commits to other repositories do not trigger the profile workflow directly; they are picked up by the next successful scheduled or manual check. If you want push-only updates, remove the `schedule:` block; if you prefer fewer checks, adjust its cron expression. Public-repository GitHub-hosted standard runners are free; other plans and private-repository jobs may have limits or costs. Use the dedicated `activity-assets` branch only for generated charts—the example replaces its other contents.
 
@@ -78,13 +78,13 @@ Then embed the 30-day chart in the profile README:
 
 For public contribution activity, the workflow token is usually sufficient. To request broader private/internal visibility, add a repository secret named `DEUS_COMMIT_CHART_TOKEN` containing a GitHub token with access appropriate to the contributions you want GitHub to return. The generated chart intentionally contains aggregate daily counts only, not repository names or commit details. **Those counts can nevertheless reveal the timing of private activity visible to the token.**
 
-The Action only generates files; publishing them is intentionally explicit in the caller workflow. **Version pin:** use the full commit SHA shown above for the [v1.5.3 release](https://github.com/dturovskiy/deus-commit-chart/releases/tag/v1.5.3) (first-party Actions v7), confirmed by the [exact remote-tag consumer](https://github.com/dturovskiy/deus-commit-chart/actions/runs/38163826416). The historical signed major tag `v1` remains on v1.4.1 and **does not** automatically select v1.5.3. The Action’s main inputs are `username`, `token`, `default-days`, `ranges`, `theme`, `layout`, `width`, `height`, `hide-border`, and `output-dir`. It also supports `source: local` for workflows that want to chart a checked-out Git repository instead of a GitHub account. For local history, use a full checkout (`fetch-depth: 0`); the GitHub GraphQL source does not require full Git history.
+The Action only generates files; publishing them is intentionally explicit in the caller workflow. **Version pin:** use the full commit SHA shown above for the [v1.5.4 release](https://github.com/dturovskiy/deus-commit-chart/releases/tag/v1.5.4) (first-party Actions v7), confirmed by the [exact-SHA remote consumer](https://github.com/dturovskiy/deus-commit-chart/actions/runs/53044471541). The historical signed major tag `v1` remains on v1.4.1 and **does not** automatically select v1.5.4. The Action’s main inputs are `username`, `token`, `default-days`, `ranges`, `theme`, `layout`, `width`, `height`, `hide-border`, and `output-dir`. It also supports `source: local` for workflows that want to chart a checked-out Git repository instead of a GitHub account. For local history, use a full checkout (`fetch-depth: 0`); the GitHub GraphQL source does not require full Git history.
 
 ### Migrating from legacy v1 / v1.4.1
 
-The historical `v1` tag still resolves to v1.4.1; neither legacy ref receives fixes under the current support policy. Released v1.5.3 is the supported baseline; unreleased source (including a future patch candidate) is not a supported Marketplace release. The legacy implementation may expose a separate restricted-contribution count in generated HTML; newer versions publish only daily aggregates in GitHub mode. Existing public Git history and cached copies are not erased by upgrading. A version tag is not an immutable pin unless GitHub enforces immutability; prefer the verified full commit SHA.
+The historical `v1` tag still resolves to v1.4.1; neither legacy ref receives fixes under the current support policy. Released v1.5.4 is the supported baseline; unreleased source (including a future patch candidate) is not a supported Marketplace release. The legacy implementation may expose a separate restricted-contribution count in generated HTML; newer versions publish only daily aggregates in GitHub mode. Existing public Git history and cached copies are not erased by upgrading. A version tag is not an immutable pin unless GitHub enforces immutability; prefer the verified full commit SHA.
 
-1. Save your existing workflow and README revision. Replace only the `uses:` reference with `dturovskiy/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb` (v1.5.3); keep inputs, secrets, output directory and existing publication trigger unchanged.
+1. Save your existing workflow and README revision. Replace only the `uses:` reference with `dturovskiy/deus-commit-chart@b7ebdd6746cfc25360642429186b6599f5ba22d1` (v1.5.4); keep inputs, secrets, output directory and existing publication trigger unchanged.
 2. Run the existing workflow manually if it supports manual dispatch; otherwise validate the change on an isolated branch before merging. Check the generated manifest, HTML and requested SVG ranges. The included profile template is optional; do not copy it just to migrate.
 3. Confirm your existing publishing step and README image URL still refer to the correct branch and file. Generation alone cannot embed a chart in a profile. Do not delete the previous assets until the new output is verified.
 4. If validation or display fails, revert your workflow revision and preserve the last known-good published assets. Legacy rollback is temporary recovery, not a supported long-term version. No tags, permissions, secrets or schedules need to change just for this pin migration.
@@ -259,7 +259,7 @@ Optional filters:
 --author dturovskiy
 ```
 
-**Full local history required.** In this unreleased source, the local adapter checks `git rev-parse --is-shallow-repository` before reading commits. A shallow repository fails with `LOCAL_GIT_SHALLOW_REPOSITORY` rather than silently reporting missing commits as zero activity. If Git cannot determine the shallow state, generation fails separately with `LOCAL_GIT_HISTORY_STATUS_UNKNOWN`. Neither failure generates new chart files or Action outputs. Use a full clone; in GitHub Actions, set `fetch-depth: 0` on your `actions/checkout` step. The check is repository-wide even if a selected ref might be complete. It does not fetch history automatically or verify that a local branch is current with a remote. The GitHub (GraphQL) source does not perform this check and can run without a Git checkout or with a shallow checkout.
+**Full local history required.** Since v1.5.4, the local adapter checks `git rev-parse --is-shallow-repository` before reading commits. A shallow repository fails with `LOCAL_GIT_SHALLOW_REPOSITORY` rather than silently reporting missing commits as zero activity. If Git cannot determine the shallow state, generation fails separately with `LOCAL_GIT_HISTORY_STATUS_UNKNOWN`. Neither failure generates new chart files or Action outputs. Use a full clone; in GitHub Actions, set `fetch-depth: 0` on your `actions/checkout` step. The check is repository-wide even if a selected ref might be complete. It does not fetch history automatically or verify that a local branch is current with a remote. The GitHub (GraphQL) source does not perform this check and can run without a Git checkout or with a shallow checkout.
 
 The optional `--author` (Action input `author`) is Git's author regular-expression filter, not an exact login lookup. If the selected ref has no matching commits, generation fails with `No commits found for the selected ref/author.` rather than producing a misleading empty chart. A valid ref with matching commits outside the reporting window still produces a valid zero-activity chart.
 
@@ -344,7 +344,7 @@ Choose the output path yourself, including `/mnt/c/Users/.../Downloads/commit-ch
 - [Copy-ready, opt-in GitHub profile workflow](docs/PROFILE_WORKFLOW_EXAMPLE.yml) — generate and publish your own charts.
 - [Security policy](SECURITY.md) and [privacy policy](PRIVACY.md) — disclosure procedures and data visibility.
 - [Contributor guide](CONTRIBUTING.md) — development, testing and pull requests.
-- [Stable release v1.5.3](https://github.com/dturovskiy/deus-commit-chart/releases/tag/v1.5.3) — validated exact-version Action on Node24-backed official checkout/setup-node, with local Git and authenticated GraphQL consumers.
+- [Stable release v1.5.4](https://github.com/dturovskiy/deus-commit-chart/releases/tag/v1.5.4) — validated exact-version Action on Node24-backed official checkout/setup-node, with local Git and authenticated GraphQL consumers.
 
 The original remediation checklist finished **65/65**. Maintainer-only audit evidence, historical checklists, security investigations and ongoing technical-debt planning are kept outside the public source tree. This does **not** erase historical copies reachable from previous public Git commits or release tags. The signed legacy major tag `v1` still targets v1.4.1; use the full commit SHA shown above for the latest released version.
 

@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
 
       - name: Generate and independently validate charts
-        uses: dturovskiy/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb # v1.5.3
+        uses: dturovskiy/deus-commit-chart@b7ebdd6746cfc25360642429186b6599f5ba22d1 # v1.5.4
         with:
           source: github
           username: ${{ github.repository_owner }}
