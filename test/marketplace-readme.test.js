@@ -58,7 +58,7 @@ test('Marketplace README ships explicit profile automation with a bounded fallba
   assert.doesNotMatch(readme, /manual-only by default/i);
   assert.doesNotMatch(readme, /a smooth daily activity line and area|git log --date=short --format=%ad/);
   assert.match(yaml, /^on:\n  workflow_dispatch:\n  push:\n    branches: \[main\]\n  schedule:\n    - cron: '7,37 \* \* \* \*'/m);
-  assert.match(yaml, /uses: dturovskiy\/deus-commit-chart@v1\.5\.3/);
+  assert.match(yaml, /uses: dturovskiy\/deus-commit-chart@9a7a5433bdef48e775bb56c910d1feb2dde999fb # v1\.5\.3/);
   assert.match(yaml, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
   assert.match(yaml, /persist-credentials: false/);
   assert.equal((yaml.match(/GH_TOKEN: \$\{\{ github\.token \}\}/g) || []).length, 1);

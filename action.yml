@@ -19,7 +19,7 @@ inputs:
     required: false
     default: ''
   repo:
-    description: Local Git repository path for the local source. Relative paths resolve from GITHUB_WORKSPACE.
+    description: 'Non-shallow Git repository path for the local source (checkout fetch-depth: 0). Relative paths resolve from GITHUB_WORKSPACE.'
     required: false
     default: '.'
   branch:
@@ -27,7 +27,7 @@ inputs:
     required: false
     default: main
   author:
-    description: Optional local Git author filter.
+    description: Optional local Git author regular expression. Generation fails if no commits match.
     required: false
     default: ''
   default-days:

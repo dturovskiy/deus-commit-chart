@@ -10,7 +10,7 @@ function localFixture(stdout, seen) {
   return {
     spawnSyncImpl(binary, args, opts) {
       seen.push({binary, args, opts});
-      return {status:0, stdout, stderr:''};
+      return {status:0, stdout:args[2] === 'rev-parse' ? 'false\n' : stdout, stderr:''};
     }
   };
 }
@@ -26,13 +26,15 @@ test('source router provides normalized offline local calendar with bounded git 
       '2026-10-09T23:00:00-03:00'  // 02:00 UTC Oct 10
     ].join('\n'),seen) }
   );
-  assert.equal(seen.length,1);
+  assert.equal(seen.length,2);
   assert.equal(seen[0].binary,'git');
-  assert.deepEqual(seen[0].args,[
+  assert.deepEqual(seen[0].args,['-C','/tmp/chart-sample','rev-parse','--is-shallow-repository']);
+  assert.deepEqual(seen[1].args,[
     '-C','/tmp/chart-sample','log','--format=%aI','--author=Example Dev','main'
   ]);
   assert.equal(seen[0].opts.timeout,GIT_TIMEOUT_MS);
   assert.equal(seen[0].opts.maxBuffer,GIT_MAX_BUFFER);
+  assert.deepEqual(seen[1].opts,seen[0].opts);
   assert.equal(source.counts.get('2026-10-10'),3);
   assert.equal(source.counts.has('2026-10-12'),false);
   assert.equal(source.endDate,'2026-10-10');
@@ -48,9 +50,10 @@ test('GitHub source is dispatched once and shares the same shape', async () => {
     date:new Date(Date.parse(window.from)+i*86400000).toISOString().slice(0,10),
     contributionCount: i===364?13:0
   }));
-  let calls=0;
+  let calls=0, gitCalls=0;
   const source=await loadContributionSource({source:'github',username:'dturovskiy'},{
     asOf:now,token:'fixture-only',attempts:1,
+    spawnSyncImpl:()=>{gitCalls++; throw new Error('GraphQL must not execute Git');},
     fetchImpl:async()=>{calls++;return{ok:true,status:200,json:async()=>({
       data:{user:{
         contributionsCollection:{contributionCalendar:{weeks:[{contributionDays:days}]}},
@@ -59,6 +62,7 @@ test('GitHub source is dispatched once and shares the same shape', async () => {
     })}}
   });
   assert.equal(calls,1);
+  assert.equal(gitCalls,0);
   assert.equal(source.sourceDetails.type,'github');
   assert.equal(source.counts.size,365);
   assert.equal(source.counts.get('2026-10-10'),13);
@@ -72,10 +76,10 @@ test('local adapter rejects unsafe ref, invalid git text and hard process failur
   const invalid=localFixture('not-a-timestamp\n',[]);
   assert.throws(()=>readLocalGitDailyCounts('/tmp/chart','main','',now,invalid),/Invalid Git author timestamp/);
   assert.throws(()=>readLocalGitDailyCounts('/tmp/chart','main','',now,{
-    spawnSyncImpl:()=>({status:null,error:new Error('ETIMEDOUT')})
+    spawnSyncImpl:(_binary,args)=>args[2] === 'rev-parse' ? {status:0,stdout:'false\n'} : {status:null,error:new Error('ETIMEDOUT')}
   }),/ETIMEDOUT/);
   assert.throws(()=>readLocalGitDailyCounts('/tmp/chart','main','',now,{
-    spawnSyncImpl:()=>({status:128,stderr:'fatal: bad revision'})
+    spawnSyncImpl:(_binary,args)=>args[2] === 'rev-parse' ? {status:0,stdout:'false\n'} : {status:128,stderr:'fatal: bad revision'}
   }),/fatal: bad revision/);
   assert.throws(()=>readLocalGitDailyCounts('/tmp/chart','main','',now,localFixture('',[])),
     /No commits found/);

@@ -1,6 +1,7 @@
 'use strict';
 
 const { dailyTotals } = require('./activity-metrics');
+const { assertXmlCharacters, validateGeneratedSvg } = require('./svg-contract');
 const RANGE_OPTIONS = [30, 90, 365];
 
 const THEMES = {
@@ -83,7 +84,9 @@ function escapeHtml(text) {
 }
 
 function escapeXml(text) {
-  return String(text).replace(/[&<>"']/g, (ch) => ({
+  const value = String(text);
+  assertXmlCharacters(value);
+  return value.replace(/[&<>"']/g, (ch) => ({
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
@@ -265,7 +268,7 @@ function renderModernSvg(title, description, meta, allData, days, options = {}) 
   const stamp = meta.generatedAt ? new Date(meta.generatedAt).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'unknown';
   const statLine = `${days} days · ${total} ${activityUnit} · ${activeDays} active days${peak ? ` · peak ${peak.commits}` : ''} · Updated ${stamp}${meta.currentDayPartial ? ' · Today partial' : ''} · Snapshot ${(meta.snapshotId || 'legacy').slice(0, 10)}`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" role="img" aria-labelledby="chart-title chart-desc">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" role="img" aria-labelledby="chart-title chart-desc">
   <title id="chart-title">${escapeXml(title)}</title>
   <desc id="chart-desc">${escapeXml(descriptionText)}</desc>
   <defs>
@@ -293,6 +296,8 @@ function renderModernSvg(title, description, meta, allData, days, options = {}) 
     ${labels.join('\n    ')}
   </g>
 </svg>\n`;
+  validateGeneratedSvg(svg);
+  return svg;
 }
 
 function renderModernHtml(title, description, meta, allData, options = {}) {

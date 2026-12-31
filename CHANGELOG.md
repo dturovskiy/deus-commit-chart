@@ -1,12 +1,20 @@
 # Changelog
 
+## 1.5.4 (unreleased)
+
+- Require complete, typed manifest metadata and an exact mapping between requested ranges and SVG files; cross-check source, user, dates and partial-day state with HTML.
+- Validate the generated SVG grammar and XML characters independently before publication, including rehashed malformed artifacts.
+- Permit legitimate title text containing NaN or Infinity while rejecting nonfinite geometry.
+- Clarify legacy migration, released-version support, and verified full-SHA consumer pins without moving historical tags.
+- Reject shallow or undetermined local Git history before counting commits; retain the GraphQL source and explain full checkout and author-filter failure requirements.
+
 ## 1.5.3
 
 - Upgrade first-party pinned GitHub Actions to their verified immutable releases: `actions/checkout` v7.0.1 and `actions/setup-node` v7.1.0. These Action internals use Node 24/ESM, while chart generation remains on Node 22 for GitHub-hosted workflows.
 - Disable unnecessary implicit npm dependency caching in the composite Action, PR-only Smoke, scheduled publisher and manual diagnostic; retain the publisher's `persist-credentials: false` and one-job fast-forward-only deployment.
 - Retire the obsolete project-specific WSL wrapper and replace it with portable CLI documentation. Preserve the owner's `assets/deus-apps-logo.svg` brand artwork.
 - Include previous `main` hygiene guardrails that prevent temporary bundles, logs and test reports from being accidentally committed, plus the safe pure `chart-series.js` refactor.
-- Preserve the existing 15 Action inputs, two outputs, validated 365-day GraphQL snapshot model, SVG/HTML rendering, public daily-aggregates-only privacy contract and opt-in publication behavior. Keep the signed legacy major tag `v1` unchanged; consumers should select the immutable version `v1.5.3` after it is published and verified.
+- Preserve the existing 15 Action inputs, two outputs, validated 365-day GraphQL snapshot model, SVG/HTML rendering, public daily-aggregates-only privacy contract and opt-in publication behavior. Keep the signed legacy major tag `v1` unchanged; consumers should select the exact version `v1.5.3` (prefer a verified full commit SHA) after it is published and verified.
 
 ## 1.5.2
 
